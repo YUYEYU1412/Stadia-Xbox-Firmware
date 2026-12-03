@@ -169,6 +169,13 @@ curl -sL -o zadig.exe https://github.com/pbatard/libwdi/releases/download/v1.5.1
 
 ## 3. 必须打的 4 处补丁
 
+> ⚠️ **如果你用的是本仓库（含 fork）里的代码，这一节只需要"看"，不需要"改"——四处补丁已经打好了。**
+>
+> 照着重打一遍只会把代码改坏。判断方法：`nxp-sdp-overrun/hid.py` 存在、
+> `stadiatool/hid.py` 里有 `claim_interface` 和 `pop(0)`，就说明已经是补好的版本。
+>
+> 只有当你在**别处重新 clone 了上游原始仓库**时，才需要按本节逐条修改。
+
 一共**新增 1 个文件、修改 3 个文件**，分 A~D 四处补丁。**缺一不可**，每一处都对应一个实测踩过的坑。
 
 | 补丁 | 文件 | 解决什么 |
