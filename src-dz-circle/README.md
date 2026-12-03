@@ -32,4 +32,4 @@ sha256  452fef2863979e7e4a68998feb2aa0c5b48b8fc023057764980fe3365602a29e
 与仓库内预置镜像 `data/bruce_pvt_xbox.EXPERIMENTAL-INVALID-SIGNATURE.bin`（**默认刷的那个**）的 SHA 一致。
 
 > `build.py` 文档字符串里写的目标 SHA `e2d68112…` 是**上游原版**的值，本目录改过编码，
-> 实际输出以上面的 `de59e98d…` 为准。`build.py` 保持与 `src/` 完全一致，方便 diff。
+> 实际输出以上面的 `452fef28…` 为准。`build.py` 保持与 `src/` 完全一致，方便 diff。
