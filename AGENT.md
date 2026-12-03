@@ -78,10 +78,21 @@ Copy-Item "<site-packages>\libusb_package\libusb-1.0.dll" "$env:LOCALAPPDATA\Pro
 
 ## 3. 环境（Windows 专属坑）
 
+**先判断环境来源，别急着自己装：**
+
+| 你手上是什么 | 怎么装依赖 |
+|---|---|
+| **离线包**（有 `工具/` 目录和 `使用说明-先读我.md`） | 让人类双击 `工具\一键安装依赖.bat`，**不要 pip install**。它用 `--no-index --find-links=wheels` 装好全部依赖，并把 `libusb-1.0.dll` 放到 `python.exe` 旁边。Python 本体也在 `工具\python-3.12.10-amd64.exe` |
+| 只有仓库（能联网） | 走下面这条命令 |
+
 ```bash
-# 包名存在却报 "from versions: none" 是沙箱代理问题，不是包不存在
+# 仅当没有离线包、且能联网时用；包名存在却报 "from versions: none" 是沙箱代理问题
 python -m pip install --proxy "" --timeout 60 pyusb libusb-package keystone-engine hidapi
 ```
+
+> **离线包里没有任何东西需要下载**：5 个固件镜像、两份 SDP payload、flashloader、
+> Zadig、Python 安装包、16 个 wheels 全都在包内。装完直接刷即可。
+> 只有「自己重新编译固件」才需要另装 `ziglang==0.15.2`。
 
 - Python 用 3.12；`WindowsApps\python.exe` 是商店占位符，不能用。
 - `1FC9:0135` 需要能被 libusb 直接打开，否则 2047 字节的溢出报文会以 `Errno 22` 失败。

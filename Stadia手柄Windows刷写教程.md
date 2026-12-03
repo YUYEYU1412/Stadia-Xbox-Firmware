@@ -4,6 +4,20 @@
 > 目标：把 Google Stadia 手柄刷成 `TommyLiu06/Stadia-Xbox-Firmware`，让 Windows 用原生 XInput 认成 Xbox 360 手柄。
 > 本文档中的所有命令、输出、坑位都是**实测结果**，不是推测。照做即可；遇到不符合本文描述的现象，先跳到第 11 节排查表。
 
+> ## 📦 如果你拿到的是「离线包」
+>
+> 包里含 `工具/` 目录和 `使用说明-先读我.md`。**本文档所有需要联网的动作都可以跳过**：
+>
+> | 本文写的 | 离线包里改成 |
+> |---|---|
+> | §1.1 `git clone` | 代码已在 `Stadia-Xbox-Firmware/` 目录，**不要 clone** |
+> | §2.1 `winget install` Python | 双击 `工具\python-3.12.10-amd64.exe` |
+> | §2.2 `pip install` | 双击 `工具\一键安装依赖.bat`（它用包内 wheels，`--no-index`） |
+> | §4.2 `curl` 下载 Zadig | 直接用 `工具\zadig-2.9.exe` |
+> | §8 要刷的镜像 | 已在 `StadiaController-main/stadiatool/data/`，默认 `bruce_pvt_xbox…bin` |
+>
+> **全程不需要联网、不需要 git、不需要自己编译。** 其余步骤（进 SDP、烧熔丝、刷写、验收）完全照本文做。
+
 ---
 
 ## 0. 阅读顺序与心理准备
@@ -71,6 +85,7 @@ git clone https://github.com/TommyLiu06/Stadia-Xbox-Firmware.git
 
 > **如果你拿到的是「离线包」**（含 `工具/` 目录、`使用说明-先读我.md`）：
 > 直接看那份说明，双击 `工具\一键安装依赖.bat` 即可，2.1 / 2.2 / 2.3 全部自动完成，跳到第 3 节。
+> 完整对照表见本文最开头的「📦 如果你拿到的是离线包」。
 >
 > 下面是从零联网安装的步骤，供没有离线包时使用。
 
