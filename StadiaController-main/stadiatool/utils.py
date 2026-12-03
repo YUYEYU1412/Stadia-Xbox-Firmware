@@ -3,4 +3,5 @@ def get_file(file):
         return f.read()
 
 def get_data_file(file):
-    return get_file('./data/' + file)
+    import os
+    return get_file(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data', file))

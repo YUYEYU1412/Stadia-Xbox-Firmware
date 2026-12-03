@@ -1,5 +1,6 @@
 import usb.core, usb.util
 import threading
+import sys
 
 class HIDError(Exception):
     """HID error"""
@@ -54,6 +55,13 @@ class HID:
         if not interface:
             raise HIDError("No HID interface in device")
 
+        # Windows(WinUSB) 下必须先认领接口，否则端点读写直接返回 EIO。
+        # Linux 上 libusb 会自动处理，这里显式调用对两边都安全。
+        try:
+            usb.util.claim_interface(device, interface.bInterfaceNumber)
+        except usb.core.USBError:
+            pass
+
         # find hid endpoints
         for endpoint in interface:
             if usb.util.endpoint_type(endpoint.bmAttributes) == usb.util.ENDPOINT_TYPE_INTR:
@@ -73,6 +81,13 @@ class HID:
 
     def write_report(self, report):
         if self.out_endpoint:
+            # Windows 的 HID 栈要求报文长度对齐到端点 wMaxPacketSize（本机是 1016）：
+            # 短帧会直接返回 EIO，长帧会被截断。这里统一补齐。
+            if sys.platform == 'win32':
+                report = bytes(report)
+                mps = self.out_endpoint.wMaxPacketSize
+                if len(report) % mps:
+                    report += b'\x00' * (mps - len(report) % mps)
             return self.device.write(self.out_endpoint.bEndpointAddress, report)
         else:
             # use the ctrl endpoint if there is no interrupt out endpoint
@@ -97,5 +112,6 @@ class HID:
             if not self.report_ev.wait(wait):
                 raise HIDTimeoutError("read_report timed out, try replugging the device")
 
-        # pop report from queue
-        return self.report_queue.pop()
+        # 必须是先进先出：上游用的 pop() 取队尾（后进先出），
+        # 主机处理稍慢时会把多个应答的顺序颠倒，表现为数据整体错位。
+        return self.report_queue.pop(0)

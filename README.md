@@ -2,6 +2,17 @@
 
 给 Google Stadia 手柄换一套自编固件，让 Windows 直接把它当 Xbox 手柄用，同时修掉原厂的问题。
 
+> ## 本仓库是一个 fork，在上游基础上补了两件事
+>
+> | 增补 | 说明 | 文档 |
+> |---|---|---|
+> | **Windows 原生刷写** | 上游写明「只能在 Linux 上运行」。本 fork 补齐了 Windows 下必需的 4 处代码补丁和一次驱动替换（Zadig → WinUSB），全程记录每个坑的现象与处理 | [Stadia手柄Windows刷写教程.md](Stadia手柄Windows刷写教程.md) |
+> | **摇杆死区改造** | 消除出厂固件「中心 12% 纹丝不动、一动直接跳到 11.8%」的毛病。可选**圆形**或**方形**包络。实机验收：最小非零幅值 `3870 → 288`，外圈 16 扇区 `1.07~1.14 → 1.002` | [摇杆死区改造.md](摇杆死区改造.md) |
+>
+> **想直接刷出成品**：按 Windows 刷写指南操作，第 8 节刷
+> `StadiaController-main/stadiatool/data/bruce_pvt_xbox_circle.EXPERIMENTAL-INVALID-SIGNATURE.bin`
+> （外加圆形死区补偿）。来源与许可见 [NOTICE.md](NOTICE.md)。
+
 ## 特性
 
 | 特性 | 说明 |
