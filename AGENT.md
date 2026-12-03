@@ -86,7 +86,20 @@ python -m pip install --proxy "" --timeout 60 pyusb libusb-package keystone-engi
 - Python 用 3.12；`WindowsApps\python.exe` 是商店占位符，不能用。
 - `1FC9:0135` **必须**用 Zadig 换成 WinUSB，否则 2047 字节的溢出报文直接 `Errno 22`。
   这一步会弹 UAC，**必须由人类点确认**。
+
+  > ⚠️ **Zadig 的高危点**：它的下拉列表里是这台电脑上**所有** USB 设备，选错会把那个设备的驱动替换掉。
+  > 必须先 `Options → List All Devices`，然后**只认名字 `SP Blank RT Family` + VID `1FC9` + PID `0135`**，
+  > 其他任何设备都不要碰。这一步最好让人类自己点。
+
 - `15A2:0073` **不用**换驱动，留在 HID 即可。
+
+---
+
+## 3.5 没有网络时用离线包
+
+如果这台机器上不了 GitHub，用 Release 里的 `Stadia-controller-offline-flash-pack-v1.0.0.zip`：
+含 Python 安装包、Zadig、16 个离线 wheels、已打补丁的工具、5 个固件镜像和 4 份文档。
+解压后先看 `使用说明-先读我.md`，双击 `工具\一键安装依赖.bat` 即可完成环境配置。
 
 ---
 
