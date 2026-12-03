@@ -269,11 +269,10 @@ uint32_t bruce_direct_ble_send(void *context, const void *report)
     packet->methods = packet_methods;
     packet->bytes[0] = SERIES_INPUT_ID;
     uint8_t *data = packet->bytes + 1;
-    for (size_t i = 0; i < 4; ++i) {
-        // Bluetooth Series uses unsigned axes with Y increasing downwards.
-        int axis = (hid[4 + i] ? hid[4 + i] : 1) - 128;
-        write_word(data + 2 * i, (uint16_t)(32768 + axis * 258));
-    }
+    // Same stick curve as the wired path -- this used to be an independent linear
+    // map, which is why Bluetooth kept the dead-zone jump after the wired link
+    // lost it.
+    stadia_stick_write(data, hid, 32768, true);
     write_word(data + 8, (uint16_t)(4 * hid[8] + (hid[8] >> 6)));
     write_word(data + 10, (uint16_t)(4 * hid[9] + (hid[9] >> 6)));
 

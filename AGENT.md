@@ -145,6 +145,10 @@ python stadiatool.py flash_firmware data/bruce_pvt_xbox.EXPERIMENTAL-INVALID-SIG
 python verify_dz.py 20      # 会先等你摇起来，再采集 20 秒
 ```
 
+> ⚠️ **有线、蓝牙必须各测一遍。** USB 与蓝牙是两段独立的轴编码（`stadia_xinput.c` 写 XUSB，
+> `bruce_direct.c` 写 Series 报文）。只改前者会出现「有线好了、蓝牙还在跳」——
+> 本仓库第一版就踩过这个坑。`verify_dz.py` 用 XInput 读，两种连接都能测。
+
 | 指标 | 出厂固件 | 去死区版 |
 |---|---|---|
 | 最小非零幅值 | **3870（11.8%）** | **288（0.9%）** |

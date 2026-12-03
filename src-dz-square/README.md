@@ -24,9 +24,9 @@ python build.py ../StadiaController-main/stadiatool/data/bruce_pvt_a_prod_signed
 预期输出：
 
 ```
-payload 2084 B, report map 283 B
+payload 2108 B, report map 283 B
 wrote   out.bin (1050984 bytes)
-sha256  29e2f0683d202a1f33885664b20f261d8c4311b0a49ece10c29dbc432ae32960
+sha256  e2e2405cc3818f244aad34b02e8ecb36b4d679268433765e02e4b1271ee0e9cf
 ```
 
 与仓库内预置镜像 `data/bruce_pvt_xbox_square.EXPERIMENTAL-INVALID-SIGNATURE.bin` 的 SHA 一致。

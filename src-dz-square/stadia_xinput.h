@@ -24,6 +24,12 @@ extern const StadiaReportRate stadia_report_rates[STADIA_RATE_COUNT];
 bool stadia_xusb_encode_input(const uint8_t *hid, size_t size,
                               uint8_t xusb[STADIA_XUSB_INPUT_SIZE]);
 
+// Writes the four stick words (left X/Y, right X/Y) as little-endian into out.
+// bias/flip_y select the transport: 0/false for XUSB (signed, Y up), 32768/true
+// for the Bluetooth Series report (unsigned, Y down). One shared routine, so the
+// two links cannot drift into different stick curves.
+void stadia_stick_write(uint8_t *out, const uint8_t *hid, int bias, bool flip_y);
+
 typedef struct {
     volatile bool enabled;
     bool chord_latched;

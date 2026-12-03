@@ -50,8 +50,13 @@ static uint32_t isqrt32(uint32_t n)
     return x;
 }
 
-static void encode_stick(uint8_t *x_out, uint8_t *y_out,
-                         uint8_t raw_x, uint8_t raw_y)
+// One stick, packed as (X << 16) | (uint16)Y, in XUSB convention: X right,
+// Y up.
+//
+// The Bluetooth Series report used to encode its own linear map of the raw axes,
+// so it kept the 11.8% jump no matter what the wired path did. Both links now go
+// through this function, which is why the two can no longer drift apart.
+static uint32_t stick_pair(uint8_t raw_x, uint8_t raw_y)
 {
     int x = (raw_x ? raw_x : 1) - 128;
     int y = (raw_y ? raw_y : 1) - 128;
@@ -73,12 +78,36 @@ static void encode_stick(uint8_t *x_out, uint8_t *y_out,
         y = y * s;
     }
 
-    uint16_t wx = (uint16_t)x;
-    uint16_t wy = (uint16_t)(-y);
-    x_out[0] = (uint8_t)wx;
-    x_out[1] = (uint8_t)(wx >> 8);
-    y_out[0] = (uint8_t)wy;
-    y_out[1] = (uint8_t)(wy >> 8);
+    return ((uint32_t)(uint16_t)x << 16) | (uint16_t)(-y);
+}
+
+static void put_word(uint8_t *out, uint16_t word)
+{
+    out[0] = (uint8_t)word;
+    out[1] = (uint8_t)(word >> 8);
+}
+
+// Writes left X, left Y, right X, right Y as four little-endian words.
+//
+// bias/ flip_y let the same routine serve both links: XUSB wants signed values
+// with Y upwards (bias 0, no flip), the Series report wants unsigned values
+// centred on 32768 with Y downwards (bias 32768, flipped).
+void stadia_stick_write(uint8_t *out, const uint8_t *hid, int bias, bool flip_y)
+{
+    uint32_t left = stick_pair(hid[4], hid[5]);
+    uint32_t right = stick_pair(hid[6], hid[7]);
+
+    int lx = (int)(int16_t)(left >> 16), ly = (int)(int16_t)left;
+    int rx = (int)(int16_t)(right >> 16), ry = (int)(int16_t)right;
+    if (flip_y) {
+        ly = -ly;
+        ry = -ry;
+    }
+
+    put_word(out + 0, (uint16_t)(bias + lx));
+    put_word(out + 2, (uint16_t)(bias + ly));
+    put_word(out + 4, (uint16_t)(bias + rx));
+    put_word(out + 6, (uint16_t)(bias + ry));
 }
 
 static void encode_report(const uint8_t *hid, uint8_t *xusb)
@@ -107,8 +136,7 @@ static void encode_report(const uint8_t *hid, uint8_t *xusb)
               | ((buttons & 0x08) << 4); // Y
     xusb[4] = hid[8];
     xusb[5] = hid[9];
-    encode_stick(xusb + 6, xusb + 8, hid[4], hid[5]);
-    encode_stick(xusb + 10, xusb + 12, hid[6], hid[7]);
+    stadia_stick_write(xusb + 6, hid, 0, false);
     for (size_t i = 14; i < STADIA_XUSB_INPUT_SIZE; ++i) xusb[i] = 0;
 }
 
