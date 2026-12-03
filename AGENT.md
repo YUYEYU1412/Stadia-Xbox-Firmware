@@ -84,11 +84,18 @@ python -m pip install --proxy "" --timeout 60 pyusb libusb-package keystone-engi
 ```
 
 - Python 用 3.12；`WindowsApps\python.exe` 是商店占位符，不能用。
-- `1FC9:0135` **必须**用 Zadig 换成 WinUSB，否则 2047 字节的溢出报文直接 `Errno 22`。
-  这一步会弹 UAC，**必须由人类点确认**。
+- `1FC9:0135` 需要能被 libusb 直接打开，否则 2047 字节的溢出报文会以 `Errno 22` 失败。
+  **先跑 `check_sdp.py`，看它最后一行怎么说**：
+
+  | 产品名 | 含义 | 要做什么 |
+  |---|---|---|
+  | `SP Blank RT Family` | 熔丝**未**烧 | **必须**用 Zadig 换 WinUSB（会弹 UAC，交给人类点） |
+  | `FR Blank RT Family` | 熔丝**已**烧 | libusb 通常能直接打开，**不用动 Zadig** |
+
+  只有看到 `libusb 打不开` / `Errno 22` 时才需要上 Zadig。
 
   > ⚠️ **Zadig 的高危点**：它的下拉列表里是这台电脑上**所有** USB 设备，选错会把那个设备的驱动替换掉。
-  > 必须先 `Options → List All Devices`，然后**只认名字 `SP Blank RT Family` + VID `1FC9` + PID `0135`**，
+  > 必须先 `Options → List All Devices`，然后**只认名字 + VID `1FC9` + PID `0135`**，
   > 其他任何设备都不要碰。这一步最好让人类自己点。
 
 - `15A2:0073` **不用**换驱动，留在 HID 即可。

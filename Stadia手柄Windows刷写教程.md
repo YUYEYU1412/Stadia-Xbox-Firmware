@@ -1124,10 +1124,32 @@ if __name__ == '__main__':
 
 前提：原厂固件仍在（未被刷写覆盖，见 6.2）。
 
+### 方式一（推荐，实测可靠）：把原厂镜像刷回 App A
+
+手柄进 SDP → `stadiatool.py flashloader` → 直接刷原厂签名镜像：
+
+```bash
+$PY stadiatool.py flash_firmware data/bruce_pvt_a_prod_signed.bin
+```
+
+`flash_firmware` 会清 GPR 标志，刷完自动从 App A 启动。刷完应看到 `18D1:9400 Stadia Controller rev. A`。
+原厂镜像带完整签名，刷回去之后手柄就是出厂状态。
+
+### 方式二：切启动分区到 App B（**部分机器上不可用**）
+
 bootloader 按 IOMUXC **GPR6** 选择启动分区：
 
 - `GPR6 = 1` → App A（`0x60040000`，刷进去的 Xbox 固件）
 - `GPR6 = 2` → App B（`0x60840000`，原厂固件）
+
+按原理只要把 GPR6 改成 2、复位，就能切回原厂固件，不用写 flash：
+
+```bash
+$PY rollback_to_original.py --dry     # 先读当前值
+$PY rollback_to_original.py           # 改成 2 并复位
+```
+
+该脚本的完整内容（`StadiaController-main/stadiatool/rollback_to_original.py`）：
 
 ```python
 # $REPO/StadiaController-main/stadiatool/rollback_to_original.py
@@ -1156,7 +1178,9 @@ if __name__ == '__main__':
     main()
 ```
 
-流程：让手柄进 SDP → `stadiatool.py flashloader` → `rollback_to_original.py`。
+> ⚠️ **实测：这一步在部分机器上会失败**，报
+> `Command 0x03 failed with status 0x27d8`——受限 flashloader 的读命令不接受 IOMUXC 这类外设寄存器地址。
+> 遇到这个错误不要反复重试，直接用**方式一**。
 
 > 熔丝烧过之后，HAB 永久打开，**不需要再跑溢出 exploit** 就能直接载入 flashloader，回滚比刷写简单。
 
