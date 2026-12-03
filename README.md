@@ -1,27 +1,22 @@
-# Stadia 手柄：刷成 Xbox 手柄（去死区版）
+# Stadia 手柄：刷成 Xbox 手柄（Windows + 去死区）
 
 给 Google Stadia 手柄换一套自编固件，让 Windows 直接把它当 Xbox 手柄用，同时修掉原厂的问题。
 
-**本版和上游的区别**：除上游的 Xbox 兼容 / 蓝牙震动 / 1000Hz 之外，额外提供**去死区固件**——
-摇杆中心那块「12% 纹丝不动、一动直接跳到 11.8%」的死区被补偿掉，边界跳变降到 **0.9%**，
-外圈可选**圆形**或**方形**包络。实机验收数据见 [摇杆死区改造.md](摇杆死区改造.md)。
+> **本仓库是 [上游](https://github.com/TommyLiu06/Stadia-Xbox-Firmware) 的 fork，多做了两件事**
+>
+> | 增补 | 说明 | 文档 |
+> |---|---|---|
+> | **Windows 原生刷写** | 上游写明「只能在 Linux 上运行」。这里补齐了 Windows 必需的 4 处代码补丁和一次驱动替换（Zadig → WinUSB），每个坑都记了现象和处理 | [Windows 刷写指南](Stadia手柄Windows刷写教程.md) |
+> | **摇杆去死区** | 消除「中心 12% 纹丝不动、一动直接跳到 11.8%」。默认圆形包络，也可选方形。实机：最小非零幅值 `3870 → 288`，外圈 16 扇区 `1.07~1.14 → 1.002` | [摇杆死区改造](摇杆死区改造.md) |
+>
+> **刷哪个文件**：默认就是 `data/bruce_pvt_xbox_circle.EXPERIMENTAL-INVALID-SIGNATURE.bin`，不用挑。
+> `bruce_pvt_xbox.bin` 和 `src/` 保留的是上游原版，只用于对照和回滚。来源与许可见 [NOTICE.md](NOTICE.md)。
 
 > ## 🤖 让 AI 帮你刷
 >
 > 把本仓库丢给任意 AI 代理，让它先读 **[AGENT.md](AGENT.md)**——那是给代理准备的执行入口，
 > 含必须问人类的问题、不能跳的步骤、以及"别信这个输出、要看那个设备 ID"之类的判据。
 > 人类自己动手则从 [Stadia手柄Windows刷写教程.md](Stadia手柄Windows刷写教程.md) 开始。
-
-> ## 本仓库是一个 fork，在上游基础上补了两件事
->
-> | 增补 | 说明 | 文档 |
-> |---|---|---|
-> | **Windows 原生刷写** | 上游写明「只能在 Linux 上运行」。本 fork 补齐了 Windows 下必需的 4 处代码补丁和一次驱动替换（Zadig → WinUSB），全程记录每个坑的现象与处理 | [Stadia手柄Windows刷写教程.md](Stadia手柄Windows刷写教程.md) |
-> | **摇杆死区改造** | 消除出厂固件「中心 12% 纹丝不动、一动直接跳到 11.8%」的毛病。可选**圆形**或**方形**包络。实机验收：最小非零幅值 `3870 → 288`，外圈 16 扇区 `1.07~1.14 → 1.002` | [摇杆死区改造.md](摇杆死区改造.md) |
->
-> **想直接刷出成品**：按 Windows 刷写指南操作，第 8 节刷
-> `StadiaController-main/stadiatool/data/bruce_pvt_xbox_circle.EXPERIMENTAL-INVALID-SIGNATURE.bin`
-> （外加圆形死区补偿）。来源与许可见 [NOTICE.md](NOTICE.md)。
 
 ## 特性
 
