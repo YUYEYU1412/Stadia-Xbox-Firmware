@@ -29,4 +29,7 @@ wrote   out.bin (1050984 bytes)
 sha256  de59e98d3bc7eca7a3d079928221ead7e2e29f47ffc89f16e12fa2779d291329
 ```
 
-与仓库内预置镜像 `data/bruce_pvt_xbox_circle.EXPERIMENTAL-INVALID-SIGNATURE.bin` 的 SHA 一致。
+与仓库内预置镜像 `data/bruce_pvt_xbox.EXPERIMENTAL-INVALID-SIGNATURE.bin`（**默认刷的那个**）的 SHA 一致。
+
+> `build.py` 文档字符串里写的目标 SHA `e2d68112…` 是**上游原版**的值，本目录改过编码，
+> 实际输出以上面的 `de59e98d…` 为准。`build.py` 保持与 `src/` 完全一致，方便 diff。

@@ -9,8 +9,8 @@
 > | **Windows 原生刷写** | 上游写明「只能在 Linux 上运行」。这里补齐了 Windows 必需的 4 处代码补丁和一次驱动替换（Zadig → WinUSB），每个坑都记了现象和处理 | [Windows 刷写指南](Stadia手柄Windows刷写教程.md) |
 > | **摇杆去死区** | 消除「中心 12% 纹丝不动、一动直接跳到 11.8%」。默认圆形包络，也可选方形。实机：最小非零幅值 `3870 → 288`，外圈 16 扇区 `1.07~1.14 → 1.002` | [摇杆死区改造](摇杆死区改造.md) |
 >
-> **刷哪个文件**：默认就是 `data/bruce_pvt_xbox_circle.EXPERIMENTAL-INVALID-SIGNATURE.bin`，不用挑。
-> `bruce_pvt_xbox.bin` 和 `src/` 保留的是上游原版，只用于对照和回滚。来源与许可见 [NOTICE.md](NOTICE.md)。
+> **刷哪个文件**：`data/bruce_pvt_xbox.EXPERIMENTAL-INVALID-SIGNATURE.bin` 就是默认（去死区 + 圆形包络），不用挑。
+> `bruce_pvt_xbox_stock.bin` 和 `src/` 保留的是上游原版，只用于对照和回滚。来源与许可见 [NOTICE.md](NOTICE.md)。
 
 > ## 🤖 让 AI 帮你刷
 >

@@ -779,12 +779,14 @@ print('擦除范围结束于', hex(fi.partition_info.offset + len(fw)))
 
 刷完手柄自动复位。
 
-> **想连死区一起改？** 把上面第 2 步的文件名换成下面任一即可（其余步骤完全相同）：
+> **上面刷的就是去死区版**（`bruce_pvt_xbox…bin` 默认带了死区补偿 + 圆形外圈）。
+> 如果你想换别的几何，或刷回上游原版，只改第 2 步的文件名即可（其余步骤完全相同）：
 >
 > | 镜像 | 效果 |
 > |---|---|
-> | `data/bruce_pvt_xbox_circle.EXPERIMENTAL-INVALID-SIGNATURE.bin` | 死区补偿 + **圆形**外圈（推荐） |
+> | `data/bruce_pvt_xbox.EXPERIMENTAL-INVALID-SIGNATURE.bin` | **默认**：死区补偿 + 圆形外圈 |
 > | `data/bruce_pvt_xbox_square.EXPERIMENTAL-INVALID-SIGNATURE.bin` | 死区补偿 + 保留原厂方形外圈 |
+> | `data/bruce_pvt_xbox_stock.EXPERIMENTAL-INVALID-SIGNATURE.bin` | 上游原版（有 11.8% 跳变），仅作对照/回滚 |
 >
 > 原理、取舍与实测数据见 [摇杆死区改造.md](摇杆死区改造.md)。
 

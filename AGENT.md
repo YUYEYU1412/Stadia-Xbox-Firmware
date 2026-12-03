@@ -16,7 +16,7 @@
   → 发临时 payload + 载入 flashloader（第 5 节，零损伤）
   → 备份（第 6 节，可选但建议）
   → 【停下问人类】烧熔丝（第 7 节，不可逆）
-  → 刷 data/bruce_pvt_xbox_circle.*.bin（第 8 节）
+  → 刷 data/bruce_pvt_xbox.EXPERIMENTAL-INVALID-SIGNATURE.bin（第 8 节，就是默认那个）
   → 验收（第 9 节）
 ```
 
@@ -106,14 +106,16 @@ python -m pip install --proxy "" --timeout 60 pyusb libusb-package keystone-engi
 ## 4. 要刷哪个文件
 
 ```
-StadiaController-main/stadiatool/data/bruce_pvt_xbox_circle.EXPERIMENTAL-INVALID-SIGNATURE.bin
+StadiaController-main/stadiatool/data/bruce_pvt_xbox.EXPERIMENTAL-INVALID-SIGNATURE.bin
 ```
+
+这个文件名就是**默认**：去死区 + 圆形外圈。不用挑，直接刷它。
 
 | 文件 | 用途 |
 |---|---|
-| `bruce_pvt_xbox_circle…bin` | **默认刷这个**：去死区 + 圆形外圈 |
-| `bruce_pvt_xbox_square…bin` | 去死区 + 保留原厂方形外圈 |
-| `bruce_pvt_xbox…bin` | 上游原版（有死区跳变），仅作对比/回滚 |
+| `bruce_pvt_xbox…bin` | **默认**：去死区 + 圆形外圈 |
+| `bruce_pvt_xbox_square…bin` | 去死区 + 保留原厂方形外圈（手感偏好不同才换） |
+| `bruce_pvt_xbox_stock…bin` | 上游原版（有死区跳变），仅作对比/回滚 |
 | `bruce_pvt_a_prod_signed.bin` | 官方原厂镜像，**回滚用** |
 
 刷写命令（在第 8 节，手柄进 SDP 并载入 flashloader 之后）：
@@ -121,7 +123,7 @@ StadiaController-main/stadiatool/data/bruce_pvt_xbox_circle.EXPERIMENTAL-INVALID
 ```bash
 cd StadiaController-main/stadiatool
 python stadiatool.py flashloader
-python stadiatool.py flash_firmware data/bruce_pvt_xbox_circle.EXPERIMENTAL-INVALID-SIGNATURE.bin
+python stadiatool.py flash_firmware data/bruce_pvt_xbox.EXPERIMENTAL-INVALID-SIGNATURE.bin
 ```
 
 期望最后一行 `Done!`，随后设备应变成 `045E:028E`。
@@ -154,7 +156,7 @@ python verify_dz.py 20      # 会先等你摇起来，再采集 20 秒
 | 现象 | 处理 |
 |---|---|
 | 刷完设备消失 / 不启动 | 回滚：进 SDP → flashloader → 刷 `bruce_pvt_a_prod_signed.bin`（第 10 节） |
-| 想回到上游原版 | 同上，刷 `bruce_pvt_xbox…bin` |
+| 想回到上游原版 | 同上，刷 `bruce_pvt_xbox_stock…bin` |
 | 组合键没反应 | 手柄有电池，先 `stadiatool.py reset`（见 2.1） |
 | 卡在某处 | 手册第 11 节有 16 条排查项 |
 
@@ -177,8 +179,8 @@ python verify_dz.py 20      # 会先等你摇起来，再采集 20 秒
 
 ## 8. 想改固件本身
 
-`src/` 是上游原始源码（可逐字节复现 `bruce_pvt_xbox…bin`），
-`src-dz-circle/` 与 `src-dz-square/` 只改 `stadia_xinput.c` 一个文件。
+`src/` 是上游原始源码（可逐字节复现 `bruce_pvt_xbox_stock…bin`，即上游原版），
+`src-dz-circle/` 与 `src-dz-square/` 只改 `stadia_xinput.c` 一个文件；前者构建出来的就是默认那个镜像。
 
 ```bash
 pip install -r src-dz-circle/requirements.txt      # ziglang==0.15.2，版本必须锁死
