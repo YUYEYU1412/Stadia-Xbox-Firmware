@@ -33,6 +33,8 @@ zig-out/
 # Firmware images produced by the build; the official base image is kept in
 # StadiaController-main/stadiatool/data, and everything else can be rebuilt.
 src/*.bin
+src-*/*.bin
+*.exe
 
 # ---------------------------------------------------------------- OS / editor
 Thumbs.db

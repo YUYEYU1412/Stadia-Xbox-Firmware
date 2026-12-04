@@ -20,6 +20,20 @@
 
 ---
 
+> ## 🐣 不想看这 1200 行？
+>
+> 直接看 **[小白刷机指南.md](小白刷机指南.md)**，按顺序双击：
+>
+> ```text
+> 0-prepare.bat  →  1-check.bat  →  2-wait-sdp.bat  →  3-flash.bat
+> ```
+>
+> `2-wait-sdp.bat` 会自动弹按键图并等 SDP；`3-flash.bat` 会在刷写前停下来让你输入「刷」确认。
+> 只有 `SP Blank`（第一次刷、熔丝没烧）才需要看本文第 7 节的烧熔丝细节；
+> 如果脚本显示 `FR Blank`，说明熔丝已经烧过，直接跑向导即可。
+
+---
+
 ## 0. 阅读顺序与心理准备
 
 上游 README 明确写「只能在 Linux 上运行」。**那是错的**——它在 Windows 上能跑，但需要 4 处代码补丁和一个驱动替换。本文档就是补齐这些。
@@ -36,6 +50,14 @@
 | 6 | 验收 | — |
 
 **执行到阶段 4 之前，必须已获得人类用户的明确同意。** 这是硬件级的不可逆修改，不要自作主张。
+
+> ## ⚠️ 开工前先关杀毒软件
+>
+> 开始刷写前，请**暂时关闭 Windows Defender 实时保护**以及第三方杀毒软件。
+> 原因：Zadig 替换 WinUSB 驱动、libusb 打开 `1FC9:0135`、写入 flashloader 这几个动作，
+> 都可能被杀软当成“改驱动 / 写 USB 设备”拦截，表现为 `Errno 22`、设备突然消失、或 payload 发不出去。
+>
+> **刷写完成、设备正常识别后，再把杀毒软件开回去。** 不要长期关闭。
 
 > **先记住两条上游 README 的错误，避免白折腾**：
 > 1. 它说「只能在 Linux 上运行」——错，Windows 可以，但要打 4 处补丁（第 3 节）。
@@ -321,20 +343,33 @@ def get_data_file(file):
 
 ### 4.1 让手柄进 SDP 模式
 
-手柄必须在**正常模式**（`18D1:9400`，原厂固件在跑）下操作：
+手柄必须在**正常模式**（`18D1:9400`，原厂固件在跑）下操作。**先看图，再按键**，顺序不能颠倒：
 
-1. **按住菜单键（`···`，靠近十字键的椭圆键）不松手**
-2. 保持按住，**插上 USB 线**
-3. 插上后**松开**菜单键
-4. 立刻把下面四个键**同时按一下**：
-   - `···` 菜单键
-   - **助理键**（圆形，中间四个彩色点）
-   - **A**
-   - **Y**
+**第一步：按住菜单键（`···`，靠近十字键的椭圆键）不松手，把 USB 线插上。**
 
-成功后设备变成 `1FC9:0135`，产品名 `SP Blank RT Family`。SDP 模式一直保持到真正断电。
+![按住菜单键的同时插线](img/sdp-menu-plug.png)
 
-**验证**（见 3.5 的 `check_sdp.py`）：应看到 `接口 0: class=0x03 端点=[0x81(INTR)]` —— **只有中断 IN，没有 OUT**。所有数据只能走 EP0 控制传输，这正是上游要绕的地方。
+**第二步：松开菜单键，把下面四个键同时按一下。**
+
+菜单键（`···`）、助理键（圆形，中间四个彩色点）、`A`、`Y`。
+
+![四个键的位置：菜单 + 助理 + Y + A](img/sdp-keys-labeled.png)
+
+按完后**保持插线**。成功的话设备会变成 `1FC9:0135`，产品名 `SP Blank RT Family`。SDP 模式一直保持到真正断电。
+
+**自动确认（推荐）**：不要靠肉眼读设备管理器，也不要只看打印文字。仓库根目录运行：
+
+```powershell
+.\.venv\Scripts\python.exe sdp_watch.py --wait --open-images
+```
+
+- `--open-images`：先把上面两张示意图弹出来，适合“看文字看不懂”的人。
+- `--wait`：每秒轮询，进入 SDP 自动停；退出码 `0` = 已进入，`1` = 超时没进。
+- `--json`：给 AI / 脚本读的机器可读输出。
+
+脚本走 Windows 自带的 SetupAPI 枚举，**不需要 pyusb，也不需要先装驱动**；识别的是 VID/PID 和产品名，不会误把正常模式当成 SDP。
+
+**验证细节**（见 3.5 的 `check_sdp.py`）：应看到 `接口 0: class=0x03 端点=[0x81(INTR)]` —— **只有中断 IN，没有 OUT**。所有数据只能走 EP0 控制传输，这正是上游要绕的地方。
 
 ### 4.2 用 Zadig 给 `1FC9:0135` 装 WinUSB
 
@@ -354,6 +389,9 @@ Get-PnpDevice -PresentOnly | Where-Object { $_.InstanceId -like "*VID_1FC9*" } |
 ```
 
 ### 4.3 `check_sdp.py`（通用状态探测脚本，建议先存好）
+
+> 日常判定“有没有进 SDP”优先用仓库根目录的 `sdp_watch.py --wait`：它不依赖 pyusb，
+> 能自动轮询、能弹图、能输出 JSON。下面的 `check_sdp.py` 是上游的一次性探测脚本，留作对照。
 
 ```python
 """探测 Stadia 手柄当前枚举状态（只读，不写任何东西）。"""
@@ -1036,7 +1074,7 @@ if __name__ == '__main__':
    > 原厂固件的 Report Map 和新固件完全不同，沿用旧缓存会「能连上但按键错乱、震动失效」。
    > **改名无效，必须删除后重建配对**，让 Windows 重新读一遍 Report Map。
 
-2. 手柄关机再开机，然后**按住 Stadia 键 2~3 秒**进配对模式（指示灯快闪）
+2. 手柄关机再开机，然后**长按 `Stadia + Y` 约 2 秒**进配对模式（指示灯快闪）
 
 3. `添加设备 → 蓝牙`，在列表里找的名字是：
 
@@ -1256,7 +1294,8 @@ $PY restore_appb.py gotham_appb_full.bin
 |---|---|---|
 | `usb.core.NoBackendError: No backend available` | `libusb-1.0.dll` 不在 python.exe 旁边，也不在 PATH 里（**放 cwd 无效**） | 见 2.3，把 DLL 复制到 python.exe 所在目录 |
 | `main.py` 报 `No module named 'hid'` | 补丁 A 缺失或放错目录 | 把 `hid.py` 放到 `nxp-sdp-overrun/` |
-| 控制传输 `Errno 22 Invalid parameter` | SDP 设备没换 WinUSB | 回到 4.2 用 Zadig 换 |
+| 按完四键不知道进没进 SDP | 别猜 | 运行 `.\.venv\Scripts\python.exe sdp_watch.py --wait`；退出码 0 = 已进入，1 = 没进 |
+| 控制传输 `Errno 22 Invalid parameter` | SDP 设备没换 WinUSB；也可能是杀软拦截 | 回到 4.2 用 Zadig 换；确认已关实时保护 |
 | 端点写 `Errno 5 EIO` | 报文没补齐到 `wMaxPacketSize` / 没 `claim_interface` | 检查补丁 B(1)(2) |
 | `SDP load result: 0x88888888` | **假失败**（LIFO 应答 bug） | 忽略，用 `check_sdp.py` 看设备 ID |
 | 读 flash 返回 `0x27D8` | 命中了受限 flashloader 白名单 | 改用 FlexSPI IP 命令逐字读 |

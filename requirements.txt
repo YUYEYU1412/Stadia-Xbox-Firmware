@@ -1,0 +1,5 @@
+pyusb
+libusb-package
+keystone-engine
+hidapi
+bleak

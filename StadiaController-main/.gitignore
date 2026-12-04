@@ -1,2 +1,4 @@
 __pycache__/
 *.bin
+# The images under stadiatool/data are deliverables, not build output.
+!stadiatool/data/*.bin

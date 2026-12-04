@@ -11,7 +11,9 @@
 | 内容 | 位置 | 许可 |
 |---|---|---|
 | 摇杆死区变体（圆形 / 方形包络） | `src-dz-circle/`、`src-dz-square/` | MIT |
-| 构建与验收脚本 | `check_sdp.py`、`send_payload.py`、`verify_dz.py`、`stick_shape.py`、`xinput_check.py`、`scan_ble.py` 等 | MIT |
+| Stadia 模式变体（1000 Hz + 去死区 + 震动修复） | `src-stadia-dz/` | **MIT，Copyright (c) 2026 rinkehorb**（见该目录 `LICENSE`） |
+| 构建与验收脚本 | `check_sdp.py`、`send_payload.py`、`verify_dz.py`、`stick_shape.py`、`xinput_check.py`、`stadia_stick_check.py`、`scan_ble.py` 等 | MIT |
+| 回报率实测工具 | `stadia_rate_check.py` | MIT，Copyright (c) 2026 rinkehorb |
 | 备份 / 回滚工具 | `StadiaController-main/stadiatool/` 下的 `backup_appb.py`、`flash_read.py`、`rollback_to_original.py` 等 | MIT |
 | 文档 | `Stadia手柄Windows刷写教程.md`、`摇杆死区改造.md`、本文件 | CC BY 4.0 |
 
@@ -26,7 +28,7 @@
 | [tchebb/nxp-sdp-overrun](https://github.com/tchebb/nxp-sdp-overrun) | GPL-3.0 | SDP 溢出绕过 HAB，`nxp-sdp-overrun/` |
 | [GaryOderNichts/StadiaController](https://github.com/GaryOderNichts/StadiaController) | MIT | 刷写工具链 `stadiatool` |
 | [ikun3874/StadiaLink](https://github.com/ikun3874/StadiaLink) | GPL-3.0 | 径向死区补偿的思路来源（未复制代码） |
-| [rinkehorb/stadia-rate-firmware](https://github.com/rinkehorb/stadia-rate-firmware) | MIT | A/B/C 四种几何的对照数据与实机结论（未复制代码） |
+| [rinkehorb/stadia-rate-firmware](https://github.com/rinkehorb/stadia-rate-firmware) | MIT | **`src-stadia-dz/` 与 `stadia_rate_check.py` 直接采用其源码**（Copyright (c) 2026 rinkehorb）。提供 Stadia 原厂身份下的 250/500/1000 Hz 回报率补丁、摇杆几何变体，以及 A/B/C 四种几何的对照数据 |
 
 ## 固件镜像
 
